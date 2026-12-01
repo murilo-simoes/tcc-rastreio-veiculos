@@ -92,25 +92,36 @@ def _preprocessar(recorte_veiculo: np.ndarray) -> np.ndarray:
 
 
 def _normalizar(texto: str) -> str:
-    """Remove separadores e corrige confusões de OCR conforme a posição Mercosul."""
+    """Remove separadores e corrige confusões de OCR conforme a posição.
+
+    Uma leitura que já é válida em um dos padrões (Mercosul ou antigo) não é
+    alterada. Até 01/12/2026, a correção Mercosul era aplicada antes dessa
+    verificação e transformava placas antigas válidas em Mercosul quando o
+    5º caractere era 0, 1, 2, 5, 6 ou 8 (ABC1234 -> ABC1Z34). No teste do
+    RodoSol-ALPR, isso derrubava a taxa de placa exata das placas antigas de
+    95,6% para 34,3%.
+    """
     texto = re.sub(r"[^A-Z0-9]", "", texto.upper())
     if len(texto) != 7:
         return texto
-
-    corrigido = []
-    for i, ch in enumerate(texto):
-        if i in (0, 1, 2, 4):  # posições de letra no padrão Mercosul
-            corrigido.append(DIGITO_PARA_LETRA.get(ch, ch))
-        else:                  # posições de dígito
-            corrigido.append(LETRA_PARA_DIGITO.get(ch, ch))
-    candidato = "".join(corrigido)
-
-    # Se a correção Mercosul não validar, tenta o formato antigo (sem trocar posições)
-    if PADRAO_MERCOSUL.match(candidato):
-        return candidato
-    if PADRAO_ANTIGO.match(texto):
+    if PADRAO_MERCOSUL.match(texto) or PADRAO_ANTIGO.match(texto):
         return texto
-    return candidato
+
+    # Leitura inválida: tenta corrigir pelas posições do Mercosul (LLLNLNN)...
+    mercosul = "".join(
+        DIGITO_PARA_LETRA.get(ch, ch) if i in (0, 1, 2, 4) else LETRA_PARA_DIGITO.get(ch, ch)
+        for i, ch in enumerate(texto)
+    )
+    if PADRAO_MERCOSUL.match(mercosul):
+        return mercosul
+    # ...e depois pelas do padrão antigo (LLLNNNN)
+    antigo = "".join(
+        DIGITO_PARA_LETRA.get(ch, ch) if i < 3 else LETRA_PARA_DIGITO.get(ch, ch)
+        for i, ch in enumerate(texto)
+    )
+    if PADRAO_ANTIGO.match(antigo):
+        return antigo
+    return texto
 
 
 def ler_placa(recorte_veiculo: np.ndarray) -> tuple[str, float] | None:
