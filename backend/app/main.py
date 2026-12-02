@@ -9,6 +9,7 @@ from sqlalchemy import select
 from app import models
 from app.database import Base, SessionLocal, engine
 from app.lgpd import purgar_imagens_expiradas
+from app.seguranca import ORIGEM_LOCAL_REGEX, origens_cors, redirecionar_http
 from app.routers import (
     alertas, auth_router, avistamentos, cameras, previews, privacidade, rotas,
     veiculos,
@@ -73,10 +74,13 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # PoC acadêmica; restringir em produção
+    allow_origins=origens_cors(),  # só o app web publicado (RNF05)
+    allow_origin_regex=ORIGEM_LOCAL_REGEX,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+# registrado depois, roda antes do CORS: pedido por HTTP vira HTTPS (RNF05)
+app.middleware("http")(redirecionar_http)
 
 app.include_router(auth_router.router)
 app.include_router(veiculos.router)

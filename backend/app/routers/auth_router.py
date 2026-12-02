@@ -6,17 +6,24 @@ from app import schemas
 from app.auth import criar_token, hash_senha, somente_admin, usuario_atual, verificar_senha
 from app.database import get_db
 from app.models import Usuario
+from app.seguranca import limite_login
 
 router = APIRouter(prefix="/auth", tags=["Autenticação"])
 
 
 @router.post("/login", response_model=schemas.TokenOut)
 def login(dados: schemas.LoginRequest, db: Session = Depends(get_db)):
-    usuario = db.scalar(
-        select(Usuario).where(Usuario.email == dados.email.lower())
-    )
+    email = dados.email.lower()
+    espera = limite_login.segundos_bloqueado(email)
+    if espera:  # RNF08: 5 senhas erradas em 15 min bloqueiam o e-mail
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS,
+                            "Muitas tentativas de login. Tente novamente mais tarde.",
+                            headers={"Retry-After": str(espera)})
+    usuario = db.scalar(select(Usuario).where(Usuario.email == email))
     if usuario is None or not verificar_senha(dados.senha, usuario.senha_hash):
+        limite_login.registrar_falha(email)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "E-mail ou senha inválidos")
+    limite_login.limpar(email)
     return schemas.TokenOut(access_token=criar_token(usuario))
 
 
