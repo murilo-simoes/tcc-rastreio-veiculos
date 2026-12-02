@@ -11,7 +11,8 @@ import '../api.dart';
 /// Mapa (OpenStreetMap) com a rota probabilística do veículo (RF10).
 ///
 /// Exibe as três camadas do modelo probabilístico descrito no trabalho:
-/// o trajeto percorrido (Cadeia de Markov + roteamento viário OSRM),
+/// a linha entre câmeras consecutivas (desenhada pelo roteamento viário OSRM,
+/// sem entrar nos cálculos),
 /// a posição futura estimada (Filtro de Kalman, com raio de incerteza)
 /// e as zonas com maior probabilidade de novo avistamento (KDE).
 
@@ -228,7 +229,8 @@ class _TelaMapaRotaState extends State<TelaMapaRota> {
                 spacing: 16,
                 alignment: WrapAlignment.center,
                 children: [
-                  _ItemLegenda(cor: Colors.red, texto: 'Trajeto percorrido'),
+                  _ItemLegenda(
+                      cor: Colors.red, texto: 'Caminho entre câmeras (OSRM)'),
                   _ItemLegenda(
                       cor: Colors.purple,
                       texto: 'Posição futura (Kalman)'),
