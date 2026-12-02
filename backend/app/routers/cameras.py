@@ -7,8 +7,9 @@ from app.auth import somente_admin, usuario_atual
 from app.database import get_db
 from app.models import Camera
 
-router = APIRouter(prefix="/cameras", tags=["Câmeras"],
-                   dependencies=[Depends(usuario_atual)])
+router = APIRouter(
+    prefix="/cameras", tags=["Câmeras"], dependencies=[Depends(usuario_atual)]
+)
 
 
 @router.get("", response_model=list[schemas.CameraOut])
@@ -16,8 +17,12 @@ def listar(db: Session = Depends(get_db)):
     return db.scalars(select(Camera).order_by(Camera.id_camera)).all()
 
 
-@router.post("", response_model=schemas.CameraOut, status_code=201,
-             dependencies=[Depends(somente_admin)])
+@router.post(
+    "",
+    response_model=schemas.CameraOut,
+    status_code=201,
+    dependencies=[Depends(somente_admin)],
+)
 def cadastrar(dados: schemas.CameraCreate, db: Session = Depends(get_db)):
     camera = Camera(**dados.model_dump())
     db.add(camera)
@@ -26,8 +31,11 @@ def cadastrar(dados: schemas.CameraCreate, db: Session = Depends(get_db)):
     return camera
 
 
-@router.patch("/{id_camera}/status", response_model=schemas.CameraOut,
-              dependencies=[Depends(somente_admin)])
+@router.patch(
+    "/{id_camera}/status",
+    response_model=schemas.CameraOut,
+    dependencies=[Depends(somente_admin)],
+)
 def alterar_status(id_camera: int, novo_status: str, db: Session = Depends(get_db)):
     if novo_status not in ("ativa", "inativa", "manutencao"):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Status inválido")

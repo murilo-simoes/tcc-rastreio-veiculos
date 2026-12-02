@@ -4,6 +4,7 @@ O modelo é indicado por MODELO_YOLO_PLACA: checkpoint Ultralytics (.pt) ou
 pasta exportada para NCNN (formato usado no Raspberry Pi). Este módulo não
 chama o OCR nem a API.
 """
+
 from dataclasses import dataclass
 
 import numpy as np
@@ -16,8 +17,8 @@ _modelo: YOLO | None = None
 
 @dataclass
 class PlacaDetectada:
-    recorte: np.ndarray               # placa com pequena folga, para o OCR
-    contexto: np.ndarray              # região maior ao redor, para a captura salva
+    recorte: np.ndarray  # placa com pequena folga, para o OCR
+    contexto: np.ndarray  # região maior ao redor, para a captura salva
     classe: str
     confianca: float
     caixa: tuple[int, int, int, int]  # x1, y1, x2, y2 no quadro original
@@ -26,7 +27,9 @@ class PlacaDetectada:
 def _get_modelo() -> YOLO:
     global _modelo
     if not MODELO_YOLO_PLACA:
-        raise RuntimeError("Defina MODELO_YOLO_PLACA para habilitar o detector de placas.")
+        raise RuntimeError(
+            "Defina MODELO_YOLO_PLACA para habilitar o detector de placas."
+        )
     if _modelo is None:
         _modelo = YOLO(MODELO_YOLO_PLACA, task="detect")
     return _modelo
@@ -35,8 +38,12 @@ def _get_modelo() -> YOLO:
 def _expandir(caixa, fator: float, largura: int, altura: int):
     x1, y1, x2, y2 = caixa
     dx, dy = (x2 - x1) * fator, (y2 - y1) * fator
-    return (max(0, int(x1 - dx)), max(0, int(y1 - dy)),
-            min(largura, int(x2 + dx)), min(altura, int(y2 + dy)))
+    return (
+        max(0, int(x1 - dx)),
+        max(0, int(y1 - dy)),
+        min(largura, int(x2 + dx)),
+        min(altura, int(y2 + dy)),
+    )
 
 
 def detectar_placas(frame: np.ndarray) -> list[PlacaDetectada]:

@@ -6,6 +6,7 @@ Pega a imagem de exemplo da Ultralytics (ônibus, detectado pelo YOLO como
 veículo) e insere uma placa Mercosul sintética de um veículo cadastrado
 como furtado no banco (XYZ4E56 — Chevrolet Onix).
 """
+
 import sys
 
 import cv2
@@ -26,9 +27,12 @@ def gerar_placa(texto: str, largura: int = 460, altura: int = 150) -> np.ndarray
     desenho.rectangle([0, 0, largura, faixa], fill=(0, 80, 180))
     fonte_topo = ImageFont.truetype(r"C:\Windows\Fonts\arialbd.ttf", int(faixa * 0.7))
     desenho.text((largura * 0.40, faixa * 0.1), "BRASIL", font=fonte_topo, fill="white")
-    fonte_placa = ImageFont.truetype(r"C:\Windows\Fonts\arialbd.ttf", int(altura * 0.55))
-    desenho.text((largura * 0.07, faixa + altura * 0.08), texto,
-                 font=fonte_placa, fill="black")
+    fonte_placa = ImageFont.truetype(
+        r"C:\Windows\Fonts\arialbd.ttf", int(altura * 0.55)
+    )
+    desenho.text(
+        (largura * 0.07, faixa + altura * 0.08), texto, font=fonte_placa, fill="black"
+    )
     desenho.rectangle([0, 0, largura - 1, altura - 1], outline="black", width=3)
     # PIL usa RGB; OpenCV usa BGR
     return cv2.cvtColor(np.array(img), cv2.COLOR_RGB2BGR)
@@ -48,7 +52,7 @@ ph, pw = placa.shape[:2]
 # Centraliza horizontalmente na parte inferior do veículo
 px = x1 + (x2 - x1 - pw) // 2
 py = y2 - ph - int(0.05 * (y2 - y1))
-frame[py:py + ph, px:px + pw] = placa
+frame[py : py + ph, px : px + pw] = placa
 
 cv2.imwrite("foto.jpg", frame)
 print(f"foto.jpg gerada com a placa {PLACA} inserida no veiculo")

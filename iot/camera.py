@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Configuração compartilhada de captura de vídeo (main.py e main_multicamera.py)."""
+
 import cv2
 
 

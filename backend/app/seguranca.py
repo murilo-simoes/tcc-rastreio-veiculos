@@ -9,6 +9,7 @@
   controle fica em memória, o que basta para a API com um único processo.
 - Origens do CORS: lidas da variável CORS_ORIGENS (lista separada por vírgulas).
 """
+
 import os
 import threading
 import time
@@ -32,14 +33,21 @@ def origens_cors() -> list[str]:
 
 async def redirecionar_http(request: Request, call_next):
     if request.headers.get("x-forwarded-proto", "").lower() == "http":
-        return RedirectResponse(str(request.url.replace(scheme="https")), status_code=308)
+        return RedirectResponse(
+            str(request.url.replace(scheme="https")), status_code=308
+        )
     return await call_next(request)
 
 
 class LimiteTentativas:
     """Conta falhas de login por chave (e-mail) numa janela deslizante."""
 
-    def __init__(self, maximo: int = MAX_FALHAS, janela: float = JANELA_SEGUNDOS, relogio=time.monotonic):
+    def __init__(
+        self,
+        maximo: int = MAX_FALHAS,
+        janela: float = JANELA_SEGUNDOS,
+        relogio=time.monotonic,
+    ):
         self.maximo, self.janela, self.relogio = maximo, janela, relogio
         self._falhas: dict[str, deque] = defaultdict(deque)
         self._trava = threading.Lock()

@@ -40,7 +40,9 @@ def usuario_atual(
     db: Session = Depends(get_db),
 ) -> Usuario:
     try:
-        payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(
+            credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM]
+        )
     except jwt.ExpiredSignatureError:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Token expirado")
     except jwt.InvalidTokenError:
@@ -54,5 +56,7 @@ def usuario_atual(
 
 def somente_admin(usuario: Usuario = Depends(usuario_atual)) -> Usuario:
     if usuario.perfil != "administrador":
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Acesso restrito a administradores")
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, "Acesso restrito a administradores"
+        )
     return usuario

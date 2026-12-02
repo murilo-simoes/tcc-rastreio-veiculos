@@ -10,6 +10,7 @@ retenção, complementando o expurgo que a API faz na referência do banco
 Uso: executar diariamente via cron no dispositivo, ex.:
   0 3 * * *  cd /caminho/iot && python limpar_capturas.py
 """
+
 import os
 import time
 
@@ -31,8 +32,10 @@ def limpar():
             os.remove(caminho)
             removidos += 1
 
-    print(f"Retenção de {RETENCAO_DIAS} dias aplicada: "
-          f"{removidos} captura(s) removida(s) de '{PASTA_CAPTURAS}'.")
+    print(
+        f"Retenção de {RETENCAO_DIAS} dias aplicada: "
+        f"{removidos} captura(s) removida(s) de '{PASTA_CAPTURAS}'."
+    )
 
 
 if __name__ == "__main__":

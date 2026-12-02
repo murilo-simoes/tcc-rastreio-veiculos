@@ -7,7 +7,9 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 # ── Veículo Furtado ──────────────────────────────────────────────────────────
 class VeiculoBase(BaseModel):
-    placa: str = Field(min_length=7, max_length=8, pattern=r"^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$")
+    placa: str = Field(
+        min_length=7, max_length=8, pattern=r"^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$"
+    )
     marca: str
     modelo: str
     cor: str
@@ -22,7 +24,9 @@ class VeiculoCreate(VeiculoBase):
 
 class VeiculoUpdate(BaseModel):
     placa: str | None = Field(
-        default=None, min_length=7, max_length=8,
+        default=None,
+        min_length=7,
+        max_length=8,
         pattern=r"^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$",
     )
     marca: str | None = Field(default=None, min_length=1, max_length=50)
@@ -31,7 +35,9 @@ class VeiculoUpdate(BaseModel):
     ano: int | None = Field(default=None, ge=1950)
     data_furto: date | None = None
     num_boletim_ocorrencia: str | None = Field(
-        default=None, min_length=1, max_length=30,
+        default=None,
+        min_length=1,
+        max_length=30,
     )
     status: Literal["ativo", "recuperado", "cancelado"] | None = None
 
@@ -63,6 +69,7 @@ class CameraOut(CameraBase):
 # ── Avistamento ──────────────────────────────────────────────────────────────
 class AvistamentoCreate(BaseModel):
     """Payload enviado pelo dispositivo IoT (Raspberry Pi) ao detectar uma placa."""
+
     placa: str
     id_camera: int
     confianca_leitura: Decimal = Field(ge=0, le=100)
@@ -87,6 +94,7 @@ class AvistamentoDetalhado(AvistamentoOut):
 
 class DeteccaoResultado(BaseModel):
     """Resposta da API ao dispositivo IoT após envio de uma detecção."""
+
     veiculo_furtado: bool
     mensagem: str
     avistamento: AvistamentoOut | None = None
@@ -120,6 +128,7 @@ class PontoRotaOut(BaseModel):
 
 class PredicaoKalmanOut(BaseModel):
     """Posição futura estimada pelo Filtro de Kalman (seção 2.1 / H1)."""
+
     latitude: float
     longitude: float
     raio_incerteza_m: float
@@ -127,6 +136,7 @@ class PredicaoKalmanOut(BaseModel):
 
 class ZonaProbabilidadeOut(BaseModel):
     """Densidade KDE de novo avistamento na região de cada câmera."""
+
     id_camera: int
     descricao: str
     latitude: float

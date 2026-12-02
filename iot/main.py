@@ -10,6 +10,7 @@ Uso:
   py main.py caminho/video.mp4     # arquivo de vídeo
   py main.py caminho/foto.jpg      # imagem única
 """
+
 import os
 import sys
 import time
@@ -18,7 +19,12 @@ import cv2
 
 from camera import abrir_camera
 from cliente_api import enviar_deteccao
-from config import CONFIANCA_MIN_OCR, FONTE_VIDEO, INTERVALO_PROCESSAMENTO, PASTA_CAPTURAS
+from config import (
+    CONFIANCA_MIN_OCR,
+    FONTE_VIDEO,
+    INTERVALO_PROCESSAMENTO,
+    PASTA_CAPTURAS,
+)
 from detector_veiculo import detectar_veiculos
 from reconhecedor_placa import ler_placa
 
@@ -37,18 +43,18 @@ def processar_frame(frame, salvar_captura: bool = True) -> list[dict]:
         caminho = None
         if salvar_captura:
             os.makedirs(PASTA_CAPTURAS, exist_ok=True)
-            caminho = os.path.join(
-                PASTA_CAPTURAS, f"{placa}_{int(time.time())}.jpg"
-            )
+            caminho = os.path.join(PASTA_CAPTURAS, f"{placa}_{int(time.time())}.jpg")
             cv2.imwrite(caminho, veiculo.recorte)
 
         resposta = enviar_deteccao(placa, confianca, caminho)
         respostas.append(resposta)
 
         alerta = resposta.get("veiculo_furtado", False)
-        print(f"[{veiculo.classe}] placa {placa} "
-              f"(OCR {confianca:.0%}) -> "
-              f"{'*** ALERTA: VEICULO FURTADO ***' if alerta else 'nao consta'}")
+        print(
+            f"[{veiculo.classe}] placa {placa} "
+            f"(OCR {confianca:.0%}) -> "
+            f"{'*** ALERTA: VEICULO FURTADO ***' if alerta else 'nao consta'}"
+        )
     return respostas
 
 

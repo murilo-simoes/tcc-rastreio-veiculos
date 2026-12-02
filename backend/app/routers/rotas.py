@@ -9,8 +9,11 @@ from app.models import Camera, Rota, VeiculoFurtado
 from app.predicao import prever_posicao, zonas_probabilidade
 from app.rotas_probabilisticas import gerar_rota
 
-router = APIRouter(prefix="/rotas", tags=["Rotas Probabilísticas"],
-                   dependencies=[Depends(usuario_atual)])
+router = APIRouter(
+    prefix="/rotas",
+    tags=["Rotas Probabilísticas"],
+    dependencies=[Depends(usuario_atual)],
+)
 
 
 def _montar_resposta(rota: Rota, placa: str, db: Session) -> schemas.RotaOut:
@@ -28,19 +31,21 @@ def _montar_resposta(rota: Rota, placa: str, db: Session) -> schemas.RotaOut:
     ]
 
     # Filtro de Kalman: posição futura projetada a partir dos avistamentos
-    predicao = prever_posicao([
-        (p.data_hora.timestamp(), float(p.latitude), float(p.longitude))
-        for p in pontos
-    ])
+    predicao = prever_posicao(
+        [
+            (p.data_hora.timestamp(), float(p.latitude), float(p.longitude))
+            for p in pontos
+        ]
+    )
 
     # KDE: densidade de novo avistamento na região de cada câmera ativa
-    cameras_ativas = db.scalars(
-        select(Camera).where(Camera.status == "ativa")
-    ).all()
+    cameras_ativas = db.scalars(select(Camera).where(Camera.status == "ativa")).all()
     zonas = zonas_probabilidade(
         [(float(p.latitude), float(p.longitude)) for p in pontos],
-        [(c.id_camera, c.descricao, float(c.latitude), float(c.longitude))
-         for c in cameras_ativas],
+        [
+            (c.id_camera, c.descricao, float(c.latitude), float(c.longitude))
+            for c in cameras_ativas
+        ],
     )
 
     return schemas.RotaOut(
@@ -84,5 +89,7 @@ def ultima_rota(id_veiculo: int, db: Session = Depends(get_db)):
         .limit(1)
     )
     if rota is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nenhuma rota gerada para este veículo")
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND, "Nenhuma rota gerada para este veículo"
+        )
     return _montar_resposta(rota, veiculo.placa, db)

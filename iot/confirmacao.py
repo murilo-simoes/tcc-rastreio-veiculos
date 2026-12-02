@@ -9,6 +9,7 @@ caractere a caractere, ponderada pela confiança do OCR.
 Também evita reenviar a mesma placa pela mesma câmera em sequência, o que
 poluía a rota com dezenas de pontos no mesmo lugar.
 """
+
 import re
 from collections import defaultdict, deque
 from dataclasses import dataclass
@@ -26,7 +27,7 @@ class Leitura:
 @dataclass
 class PlacaConfirmada:
     placa: str
-    confianca: float      # média das leituras que apoiaram a votação (0–1)
+    confianca: float  # média das leituras que apoiaram a votação (0–1)
     votos: int
     leituras: list[str]
 
@@ -38,8 +39,13 @@ def _distancia(a: str, b: str) -> int:
 
 
 class ConfirmadorLeituras:
-    def __init__(self, votos_min: int = 2, janela_s: float = 15.0,
-                 dedup_s: float = 60.0, distancia_max: int = 2):
+    def __init__(
+        self,
+        votos_min: int = 2,
+        janela_s: float = 15.0,
+        dedup_s: float = 60.0,
+        distancia_max: int = 2,
+    ):
         self.votos_min = votos_min
         self.janela_s = janela_s
         self.dedup_s = dedup_s
@@ -47,23 +53,28 @@ class ConfirmadorLeituras:
         self._leituras: dict[int, deque[Leitura]] = defaultdict(deque)
         self._ultimo_envio: dict[tuple[int, str], float] = {}
 
-    def registrar(self, id_camera: int, placa: str, confianca: float,
-                  instante: float) -> PlacaConfirmada | None:
+    def registrar(
+        self, id_camera: int, placa: str, confianca: float, instante: float
+    ) -> PlacaConfirmada | None:
         """Registra uma leitura; devolve a placa confirmada quando deve ser enviada."""
         fila = self._leituras[id_camera]
         while fila and instante - fila[0].instante > self.janela_s:
             fila.popleft()
         fila.append(Leitura(instante, placa, confianca))
 
-        grupo = [l for l in fila if _distancia(l.placa, placa) <= self.distancia_max]
+        grupo = [
+            leitura
+            for leitura in fila
+            if _distancia(leitura.placa, placa) <= self.distancia_max
+        ]
         if len(grupo) < self.votos_min:
             return None
 
         votada = []
         for i in range(len(placa)):
             pesos: dict[str, float] = defaultdict(float)
-            for l in grupo:
-                pesos[l.placa[i]] += l.confianca
+            for leitura in grupo:
+                pesos[leitura.placa[i]] += leitura.confianca
             votada.append(max(pesos, key=pesos.get))
         votada = "".join(votada)
         if not PADRAO_PLACA.match(votada):
@@ -75,10 +86,10 @@ class ConfirmadorLeituras:
             return None
         self._ultimo_envio[chave] = instante
 
-        apoio = [l for l in grupo if l.placa == votada] or grupo
+        apoio = [leitura for leitura in grupo if leitura.placa == votada] or grupo
         return PlacaConfirmada(
             placa=votada,
-            confianca=sum(l.confianca for l in apoio) / len(apoio),
+            confianca=sum(leitura.confianca for leitura in apoio) / len(apoio),
             votos=len(grupo),
-            leituras=[l.placa for l in grupo],
+            leituras=[leitura.placa for leitura in grupo],
         )

@@ -7,8 +7,11 @@ from app.auth import somente_admin, usuario_atual
 from app.database import get_db
 from app.models import VeiculoFurtado
 
-router = APIRouter(prefix="/veiculos-furtados", tags=["Veículos Furtados"],
-                   dependencies=[Depends(usuario_atual)])
+router = APIRouter(
+    prefix="/veiculos-furtados",
+    tags=["Veículos Furtados"],
+    dependencies=[Depends(usuario_atual)],
+)
 
 
 @router.get("", response_model=list[schemas.VeiculoOut])
@@ -27,8 +30,12 @@ def obter(id_veiculo: int, db: Session = Depends(get_db)):
     return veiculo
 
 
-@router.post("", response_model=schemas.VeiculoOut, status_code=201,
-             dependencies=[Depends(somente_admin)])
+@router.post(
+    "",
+    response_model=schemas.VeiculoOut,
+    status_code=201,
+    dependencies=[Depends(somente_admin)],
+)
 def cadastrar(dados: schemas.VeiculoCreate, db: Session = Depends(get_db)):
     ja_existe = db.scalar(
         select(VeiculoFurtado).where(VeiculoFurtado.placa == dados.placa.upper())
@@ -37,8 +44,7 @@ def cadastrar(dados: schemas.VeiculoCreate, db: Session = Depends(get_db)):
         raise HTTPException(status.HTTP_409_CONFLICT, "Placa já cadastrada")
     boletim_existente = db.scalar(
         select(VeiculoFurtado).where(
-            VeiculoFurtado.num_boletim_ocorrencia
-            == dados.num_boletim_ocorrencia
+            VeiculoFurtado.num_boletim_ocorrencia == dados.num_boletim_ocorrencia
         )
     )
     if boletim_existente:
@@ -54,9 +60,14 @@ def cadastrar(dados: schemas.VeiculoCreate, db: Session = Depends(get_db)):
     return veiculo
 
 
-@router.patch("/{id_veiculo}", response_model=schemas.VeiculoOut,
-              dependencies=[Depends(somente_admin)])
-def atualizar(id_veiculo: int, dados: schemas.VeiculoUpdate, db: Session = Depends(get_db)):
+@router.patch(
+    "/{id_veiculo}",
+    response_model=schemas.VeiculoOut,
+    dependencies=[Depends(somente_admin)],
+)
+def atualizar(
+    id_veiculo: int, dados: schemas.VeiculoUpdate, db: Session = Depends(get_db)
+):
     veiculo = db.get(VeiculoFurtado, id_veiculo)
     if veiculo is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Veículo não encontrado")

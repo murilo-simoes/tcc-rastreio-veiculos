@@ -12,6 +12,7 @@ Base legal: tratamento para segurança pública e interesse legítimo
 (art. 7º, IX, e art. 4º, III), com transparência garantida pelo endpoint
 GET /privacidade.
 """
+
 import os
 from datetime import datetime, timedelta
 

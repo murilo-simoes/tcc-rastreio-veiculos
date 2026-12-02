@@ -7,13 +7,14 @@ parar (só retira o quadro do driver, sem decodificar o JPEG, o que é barato)
 e decodifica apenas quando o laço principal pede um quadro. Assim o quadro
 processado é sempre o mais recente, com o instante real da captura.
 """
+
 import threading
 import time
 
 from camera import abrir_camera
 
 
-FALHAS_PARA_REABRIR = 40   # ~2 s sem quadro: câmera desconectada ou travada
+FALHAS_PARA_REABRIR = 40  # ~2 s sem quadro: câmera desconectada ou travada
 ESPERA_REABRIR_S = 3.0
 
 
@@ -26,8 +27,9 @@ class CameraContinua:
         self._pronto = threading.Event()
         self._quadro = (False, None, 0.0)
         self._ativa = self.captura.isOpened()
-        self._thread = threading.Thread(target=self._laco, daemon=True,
-                                        name=f"camera-{id_camera}")
+        self._thread = threading.Thread(
+            target=self._laco, daemon=True, name=f"camera-{id_camera}"
+        )
         if self._ativa:
             self._thread.start()
 
@@ -59,8 +61,11 @@ class CameraContinua:
 
     def _reabrir(self) -> None:
         """Reabre a câmera depois de um cabo mexido ou de uma queda do USB."""
-        print(f"[aviso] camera {self.id_camera} sem quadros; tentando reabrir "
-              f"(fonte {self.fonte})", flush=True)
+        print(
+            f"[aviso] camera {self.id_camera} sem quadros; tentando reabrir "
+            f"(fonte {self.fonte})",
+            flush=True,
+        )
         self.captura.release()
         while self._ativa:
             time.sleep(ESPERA_REABRIR_S)

@@ -13,8 +13,11 @@ from app.models import Alerta, Avistamento, Camera, VeiculoFurtado
 router = APIRouter(tags=["Avistamentos"])
 
 
-@router.post("/deteccoes", response_model=schemas.DeteccaoResultado,
-             dependencies=[Depends(autorizar_dispositivo)])
+@router.post(
+    "/deteccoes",
+    response_model=schemas.DeteccaoResultado,
+    dependencies=[Depends(autorizar_dispositivo)],
+)
 def registrar_deteccao(dados: schemas.AvistamentoCreate, db: Session = Depends(get_db)):
     """Endpoint chamado pelo dispositivo IoT (Raspberry Pi) a cada placa lida.
 
@@ -61,8 +64,11 @@ def registrar_deteccao(dados: schemas.AvistamentoCreate, db: Session = Depends(g
     )
 
 
-@router.get("/avistamentos", response_model=list[schemas.AvistamentoOut],
-            dependencies=[Depends(usuario_atual)])
+@router.get(
+    "/avistamentos",
+    response_model=list[schemas.AvistamentoOut],
+    dependencies=[Depends(usuario_atual)],
+)
 def listar(id_veiculo: int | None = None, db: Session = Depends(get_db)):
     query = select(Avistamento).order_by(Avistamento.data_hora.desc())
     if id_veiculo:

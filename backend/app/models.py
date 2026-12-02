@@ -67,7 +67,9 @@ class PontoRota(Base):
 
     id_ponto: Mapped[int] = mapped_column(primary_key=True)
     id_rota: Mapped[int] = mapped_column(ForeignKey("rota.id_rota"))
-    id_avistamento: Mapped[int] = mapped_column(ForeignKey("avistamento.id_avistamento"))
+    id_avistamento: Mapped[int] = mapped_column(
+        ForeignKey("avistamento.id_avistamento")
+    )
     ordem: Mapped[int]
     probabilidade: Mapped[Decimal]
 

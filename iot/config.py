@@ -1,4 +1,5 @@
 """Configuração do dispositivo IoT (Raspberry Pi ou PC de desenvolvimento)."""
+
 import os
 
 # URL da API na nuvem (em desenvolvimento, o backend local)

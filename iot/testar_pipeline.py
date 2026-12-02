@@ -7,6 +7,7 @@ Etapa 1 — OCR: gera uma placa Mercosul sintética (ABC1D23, cadastrada como
 Etapa 2 — YOLO: detecta veículos na imagem de exemplo da Ultralytics.
 Etapa 3 — Integração: envia a placa lida à API e confere se o alerta é gerado.
 """
+
 import io
 import sys
 
@@ -22,11 +23,11 @@ def gerar_placa_sintetica(texto: str) -> np.ndarray:
     """Desenha uma placa no estilo Mercosul: fundo branco, faixa azul, texto preto."""
     altura, largura = 200, 620
     placa = np.full((altura, largura, 3), 255, dtype=np.uint8)
-    cv2.rectangle(placa, (0, 0), (largura, 40), (180, 80, 0), -1)   # faixa azul
-    cv2.putText(placa, "BRASIL", (250, 30), cv2.FONT_HERSHEY_SIMPLEX,
-                0.8, (255, 255, 255), 2)
-    cv2.putText(placa, texto, (60, 150), cv2.FONT_HERSHEY_SIMPLEX,
-                3.2, (0, 0, 0), 10)
+    cv2.rectangle(placa, (0, 0), (largura, 40), (180, 80, 0), -1)  # faixa azul
+    cv2.putText(
+        placa, "BRASIL", (250, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2
+    )
+    cv2.putText(placa, texto, (60, 150), cv2.FONT_HERSHEY_SIMPLEX, 3.2, (0, 0, 0), 10)
     cv2.rectangle(placa, (0, 0), (largura - 1, altura - 1), (0, 0, 0), 4)
     return placa
 
@@ -75,8 +76,10 @@ from cliente_api import enviar_deteccao
 resposta = enviar_deteccao(leitura[0], leitura[1], "placa_teste.jpg")
 if resposta.get("veiculo_furtado") and resposta.get("alerta_gerado"):
     print(f"[PASSOU] {resposta['mensagem']}")
-    print(f"         Avistamento id {resposta['avistamento']['id_avistamento']} "
-          f"registrado na camera {resposta['avistamento']['id_camera']}")
+    print(
+        f"         Avistamento id {resposta['avistamento']['id_avistamento']} "
+        f"registrado na camera {resposta['avistamento']['id_camera']}"
+    )
 elif "erro" in resposta:
     print(f"[FALHOU] {resposta['erro']} - a API esta rodando?")
     sys.exit(1)

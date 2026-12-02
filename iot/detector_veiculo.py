@@ -4,6 +4,7 @@ Detecção de veículos com YOLOv8 (Ultralytics).
 Identifica carros, motos, ônibus e caminhões no frame e devolve os
 recortes (bounding boxes) para a etapa de OCR.
 """
+
 from dataclasses import dataclass
 
 import numpy as np
@@ -16,9 +17,9 @@ _modelo: YOLO | None = None
 
 @dataclass
 class VeiculoDetectado:
-    recorte: np.ndarray      # imagem recortada do veículo
-    classe: str              # car, motorcycle, bus, truck
-    confianca: float         # 0–1
+    recorte: np.ndarray  # imagem recortada do veículo
+    classe: str  # car, motorcycle, bus, truck
+    confianca: float  # 0–1
     caixa: tuple[int, int, int, int]  # x1, y1, x2, y2 no frame original
 
 

@@ -36,8 +36,12 @@ ALFA_LAPLACE = 1.0
 class MatrizTransicao:
     """Matriz de transição entre câmeras, normalizada e suavizada."""
 
-    def __init__(self, contagem: dict[int, dict[int, int]], cameras: list[int],
-                 alfa: float = ALFA_LAPLACE):
+    def __init__(
+        self,
+        contagem: dict[int, dict[int, int]],
+        cameras: list[int],
+        alfa: float = ALFA_LAPLACE,
+    ):
         self.contagem = contagem
         self.cameras = cameras
         self.alfa = alfa
@@ -45,14 +49,19 @@ class MatrizTransicao:
 
     def prob(self, origem: int, destino: int) -> float:
         linha = self.contagem.get(origem, {})
-        return (linha.get(destino, 0) + self.alfa) / (sum(linha.values()) + self.alfa * self.k)
+        return (linha.get(destino, 0) + self.alfa) / (
+            sum(linha.values()) + self.alfa * self.k
+        )
 
     def linha(self, origem: int) -> dict[int, float]:
         return {destino: self.prob(origem, destino) for destino in self.cameras}
 
 
 def contar_transicoes(avistamentos) -> dict[int, dict[int, int]]:
-    """Conta transições consecutivas do mesmo veículo (lista ordenada por veículo e hora)."""
+    """Conta transições consecutivas do mesmo veículo.
+
+    A lista chega ordenada por veículo e hora.
+    """
     contagem: dict[int, dict[int, int]] = defaultdict(lambda: defaultdict(int))
     for anterior, atual in zip(avistamentos, avistamentos[1:]):
         if anterior.id_veiculo == atual.id_veiculo:

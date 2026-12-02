@@ -1,4 +1,5 @@
 """Cliente HTTP que envia as detecções à API na nuvem (RF04/RF05/RF06)."""
+
 import json
 import urllib.error
 import urllib.request
@@ -28,10 +29,13 @@ def enviar_previa(quadro_jpeg: bytes, id_camera: int) -> bool:
         return False
 
 
-def enviar_deteccao(placa: str, confianca_ocr: float,
-                    caminho_imagem: str | None = None,
-                    id_camera: int | None = None,
-                    data_hora: datetime | None = None) -> dict:
+def enviar_deteccao(
+    placa: str,
+    confianca_ocr: float,
+    caminho_imagem: str | None = None,
+    id_camera: int | None = None,
+    data_hora: datetime | None = None,
+) -> dict:
     """Envia a placa lida para POST /deteccoes.
 
     `id_camera` permite sobrescrever a câmera configurada globalmente —

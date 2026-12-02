@@ -10,6 +10,7 @@ KDE (Kernel Density Estimation): estima, a partir do histórico de
 avistamentos do veículo, a densidade de probabilidade de novo avistamento
 na região de cada câmera ativa — as "zonas quentes" de busca.
 """
+
 import math
 from dataclasses import dataclass
 
@@ -39,7 +40,9 @@ class ZonaProbabilidade:
     densidade: float  # 0–1, relativa à zona mais provável
 
 
-def prever_posicao(avistamentos: list[tuple[float, float, float]]) -> PredicaoKalman | None:
+def prever_posicao(
+    avistamentos: list[tuple[float, float, float]],
+) -> PredicaoKalman | None:
     """Filtro de Kalman com modelo de velocidade constante.
 
     Recebe [(timestamp_s, latitude, longitude), ...] em ordem cronológica e
@@ -62,24 +65,29 @@ def prever_posicao(avistamentos: list[tuple[float, float, float]]) -> PredicaoKa
     x = np.array([pontos[0][1], pontos[0][2], 0.0, 0.0])
     P = np.diag([50.0**2, 50.0**2, 10.0**2, 10.0**2])
     H = np.array([[1, 0, 0, 0], [0, 1, 0, 0]], dtype=float)
-    R = np.eye(2) * 50.0**2       # incerteza da medição: raio de visão da câmera
-    ruido_processo = 0.05          # aceleração não modelada (m/s²)
+    R = np.eye(2) * 50.0**2  # incerteza da medição: raio de visão da câmera
+    ruido_processo = 0.05  # aceleração não modelada (m/s²)
     identidade = np.eye(4)
 
     def matrizes(dt: float) -> tuple[np.ndarray, np.ndarray]:
-        F = np.array([
-            [1, 0, dt, 0],
-            [0, 1, 0, dt],
-            [0, 0, 1, 0],
-            [0, 0, 0, 1],
-        ], dtype=float)
+        F = np.array(
+            [
+                [1, 0, dt, 0],
+                [0, 1, 0, dt],
+                [0, 0, 1, 0],
+                [0, 0, 0, 1],
+            ],
+            dtype=float,
+        )
         q = ruido_processo**2
-        Q = q * np.array([
-            [dt**4 / 4, 0, dt**3 / 2, 0],
-            [0, dt**4 / 4, 0, dt**3 / 2],
-            [dt**3 / 2, 0, dt**2, 0],
-            [0, dt**3 / 2, 0, dt**2],
-        ])
+        Q = q * np.array(
+            [
+                [dt**4 / 4, 0, dt**3 / 2, 0],
+                [0, dt**4 / 4, 0, dt**3 / 2],
+                [dt**3 / 2, 0, dt**2, 0],
+                [0, dt**3 / 2, 0, dt**2],
+            ]
+        )
         return F, Q
 
     for i in range(1, len(pontos)):
@@ -135,17 +143,21 @@ def zonas_probabilidade(
     lat0 = avistamentos[0][0]
     m_lon = _m_por_grau_lon(lat0)
 
-    pontos = np.array([
-        [(lon - avistamentos[0][1]) * m_lon, (lat - lat0) * _M_POR_GRAU_LAT]
-        for lat, lon in avistamentos
-    ])
+    pontos = np.array(
+        [
+            [(lon - avistamentos[0][1]) * m_lon, (lat - lat0) * _M_POR_GRAU_LAT]
+            for lat, lon in avistamentos
+        ]
+    )
 
     zonas = []
     for id_camera, descricao, lat, lon in cameras:
-        pos = np.array([
-            (lon - avistamentos[0][1]) * m_lon,
-            (lat - lat0) * _M_POR_GRAU_LAT,
-        ])
+        pos = np.array(
+            [
+                (lon - avistamentos[0][1]) * m_lon,
+                (lat - lat0) * _M_POR_GRAU_LAT,
+            ]
+        )
         dist2 = np.sum((pontos - pos) ** 2, axis=1)
         densidade = float(np.sum(np.exp(-dist2 / (2 * largura_banda_m**2))))
         zonas.append(ZonaProbabilidade(id_camera, descricao, lat, lon, densidade))

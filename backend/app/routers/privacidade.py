@@ -20,5 +20,7 @@ def executar_retencao(db: Session = Depends(get_db)):
     automaticamente uma vez por dia — ver app.main).
     """
     removidas = purgar_imagens_expiradas(db)
-    return {"avistamentos_com_imagem_removida": removidas,
-            "retencao_dias": RETENCAO_IMAGENS_DIAS}
+    return {
+        "avistamentos_com_imagem_removida": removidas,
+        "retencao_dias": RETENCAO_IMAGENS_DIAS,
+    }

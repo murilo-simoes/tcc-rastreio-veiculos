@@ -1,0 +1,11 @@
+# RNF14: estilo PEP 8 verificado com `ruff check` e `ruff format` (ruff 0.17.6).
+line-length = 88
+
+[lint]
+select = ["E", "W", "F"]
+
+[lint.per-file-ignores]
+# Os testes ajustam o sys.path para achar o backend antes de importá-lo.
+"testes/*.py" = ["E402"]
+# O roteiro de teste do pipeline importa cada módulo na etapa em que o usa.
+"iot/testar_pipeline.py" = ["E402"]

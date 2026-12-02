@@ -18,14 +18,19 @@ def probe():
 def test_dispositivo_sem_chave_configurada_falha_fechado(monkeypatch):
     monkeypatch.delenv("IOT_DEVICE_KEY", raising=False)
     with TestClient(app) as client:
-        assert client.post("/probe", headers={"X-Device-Key": "qualquer"}).status_code == 503
+        assert (
+            client.post("/probe", headers={"X-Device-Key": "qualquer"}).status_code
+            == 503
+        )
 
 
 def test_dispositivo_sem_chave_ou_com_chave_incorreta_e_recusado(monkeypatch):
     monkeypatch.setenv("IOT_DEVICE_KEY", "segredo-de-teste")
     with TestClient(app) as client:
         assert client.post("/probe").status_code == 401
-        assert client.post("/probe", headers={"X-Device-Key": "errada"}).status_code == 401
+        assert (
+            client.post("/probe", headers={"X-Device-Key": "errada"}).status_code == 401
+        )
 
 
 def test_dispositivo_com_chave_correta_e_aceito(monkeypatch):
