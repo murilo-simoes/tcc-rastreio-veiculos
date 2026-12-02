@@ -124,10 +124,15 @@ try:
          f"Location={h.get('Location', h.get('location', '-'))}")
     codigos = [req("POST", "/auth/login", {"email": emails[1], "senha": f"errada-{i}"})[0] for i in range(20)]
     caso("S17", "20 tentativas de login erradas seguidas", "bloqueio (429)",
-         "429" if 429 in codigos else "sem bloqueio", f"códigos={sorted(set(codigos))}")
-    _, _, h, _ = req("GET", "/veiculos-furtados", cabecalhos={**O, "Origin": "https://exemplo-malicioso.test"})
+         "bloqueio (429)" if 429 in codigos else "sem bloqueio",
+         f"códigos={sorted(set(codigos))}; primeiro 429 na tentativa "
+         f"{codigos.index(429) + 1 if 429 in codigos else '-'}")
+    malicioso = "https://exemplo-malicioso.test"
+    _, _, h, _ = req("GET", "/veiculos-furtados", cabecalhos={**O, "Origin": malicioso})
+    permitido = h.get("access-control-allow-origin", h.get("Access-Control-Allow-Origin"))
     caso("S18", "CORS para origem desconhecida", "restrito",
-         "restrito" if h.get("access-control-allow-origin", h.get("Access-Control-Allow-Origin")) not in ("*",) else "liberado (*)")
+         "restrito" if permitido not in ("*", malicioso) else f"liberado ({permitido})",
+         f"Access-Control-Allow-Origin={permitido or '-'}")
 finally:
     with SessionLocal() as db:
         for i in ids_teste:
